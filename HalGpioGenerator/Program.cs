@@ -1,4 +1,4 @@
-﻿using OfficeOpenXml;
+using OfficeOpenXml;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -41,6 +41,17 @@ class HalGpioGenerator
                     Encoding.UTF8);
                 gpioHeaderWriter.NewLine = "\n";
 
+                // Write header comments
+                gpioHeaderWriter.WriteLine("/**");
+                gpioHeaderWriter.WriteLine("  * @file       gpio.h");
+                gpioHeaderWriter.WriteLine("  * @author     Rainer Meng");
+                gpioHeaderWriter.WriteLine("  * @version    v1.0.0");
+                gpioHeaderWriter.WriteLine("  * @date       2026/04/22");
+                gpioHeaderWriter.WriteLine("  * @brief      " +
+                    "P55 GPIO HAL library for system validation team.");
+                gpioHeaderWriter.WriteLine("  */");
+                gpioHeaderWriter.WriteLine("");
+
                 // Write header guards
                 gpioHeaderWriter.WriteLine("#ifndef GPIO_H");
                 gpioHeaderWriter.WriteLine("#define GPIO_H");
@@ -63,7 +74,7 @@ class HalGpioGenerator
                     }
                     if (gpioName.Length == 3)
                     {
-                        gpioName.Insert(2, "0");
+                        gpioName = gpioName.Insert(2, "0");
                     }
 
                     // Get port name and pin number
@@ -184,18 +195,22 @@ class HalGpioGenerator
                         gpioHeaderWriter.WriteLine($"#define " +
                             $"AF_GPIO_{gpioName}()    " +
                             $"(GPIO{gpioPortName}->" +
-                            $"MUXR1.bit.PIN{gpioPinNumber} = 0x0UL, " +
+                            $"MUXEGR1.bit.PIN{gpioPinNumber} = 0x0UL, " +
                             $"GPIO{gpioPortName}->" +
-                            $"MUXGR1.bit.Pin{gpioPinNumber} = 0x0UL)");
+                            $"MUXGR1.bit.Pin{gpioPinNumber} = 0x0UL, " +
+                            $"GPIO{gpioPortName}->" +
+                            $"MUXR1.bit.PIN{gpioPinNumber} = 0x0UL)");
                     }
                     else
                     {
                         gpioHeaderWriter.WriteLine($"#define " +
                             $"AF_GPIO_{gpioName}()    " +
                             $"(GPIO{gpioPortName}->" +
-                            $"MUXR2.bit.PIN{gpioPinNumber} = 0x0UL, " +
+                            $"MUXEGR2.bit.PIN{gpioPinNumber} = 0x0UL, " +
                             $"GPIO{gpioPortName}->" +
-                            $"MUXGR2.bit.Pin{gpioPinNumber} = 0x0UL)");
+                            $"MUXGR2.bit.Pin{gpioPinNumber} = 0x0UL, " +
+                            $"GPIO{gpioPortName}->" +
+                            $"MUXR2.bit.PIN{gpioPinNumber} = 0x0UL)");
                     }
 
                     for (int col = 2; col <= 13; col++)
@@ -224,6 +239,8 @@ class HalGpioGenerator
                             gpioHeaderWriter.WriteLine("#define " +
                                 $"AF_{gpioAltFunction}_{gpioName}()    " +
                                 $"(GPIO{gpioPortName}->" +
+                                $"MUXEGR1.bit.PIN{gpioPinNumber} = 0x0UL, " +
+                                $"GPIO{gpioPortName}->" +
                                 $"MUXGR1.bit.PIN{gpioPinNumber} = " +
                                 $"0x{gpioAltFunctionGroupNumber}UL, " +
                                 $"GPIO{gpioPortName}->" +
@@ -235,6 +252,58 @@ class HalGpioGenerator
                             gpioHeaderWriter.WriteLine("#define " +
                                 $"AF_{gpioAltFunction}_{gpioName}()    " +
                                 $"(GPIO{gpioPortName}->" +
+                                $"MUXEGR2.bit.PIN{gpioPinNumber} = 0x0UL, " +
+                                $"GPIO{gpioPortName}->" +
+                                $"MUXGR2.bit.PIN{gpioPinNumber} = " +
+                                $"0x{gpioAltFunctionGroupNumber}UL, " +
+                                $"GPIO{gpioPortName}->" +
+                                $"MUXR2.bit.PIN{gpioPinNumber} = " +
+                                $"0x{gpioAltFunctionIndexNumber}UL)");
+                        }
+                    }
+
+                    for (int col = 14; col <= 16; col++)
+                    {
+                        string gpioAltFunction = pinMuxWorksheet.
+                            Cells[row, col].Text.Trim();
+                        if (string.IsNullOrEmpty(gpioAltFunction))
+                        {
+                            continue;
+                        }
+
+                        // Get alternate function number
+                        int gpioAltFunctionNumber = int.Parse(
+                            pinMuxWorksheet.Cells[1, col].
+                            Text.Trim()[3..]);
+                        gpioAltFunctionNumber = gpioAltFunctionNumber - 16;
+
+                        // Get alternate function group number and index number
+                        string gpioAltFunctionGroupNumber =
+                            (gpioAltFunctionNumber / 4).ToString();
+                        string gpioAltFunctionIndexNumber =
+                            (gpioAltFunctionNumber % 4).ToString();
+
+                        if ((convertedGpioPinNumber >= 0) &&
+                            (convertedGpioPinNumber <= 15))
+                        {
+                            gpioHeaderWriter.WriteLine("#define " +
+                                $"AF_{gpioAltFunction}_{gpioName}()    " +
+                                $"(GPIO{gpioPortName}->" +
+                                $"MUXEGR1.bit.PIN{gpioPinNumber} = 0x1UL, " +
+                                $"GPIO{gpioPortName}->" +
+                                $"MUXGR1.bit.PIN{gpioPinNumber} = " +
+                                $"0x{gpioAltFunctionGroupNumber}UL, " +
+                                $"GPIO{gpioPortName}->" +
+                                $"MUXR1.bit.PIN{gpioPinNumber} = " +
+                                $"0x{gpioAltFunctionIndexNumber}UL)");
+                        }
+                        else
+                        {
+                            gpioHeaderWriter.WriteLine("#define " +
+                                $"AF_{gpioAltFunction}_{gpioName}()    " +
+                                $"(GPIO{gpioPortName}->" +
+                                $"MUXEGR2.bit.PIN{gpioPinNumber} = 0x1UL, " +
+                                $"GPIO{gpioPortName}->" +
                                 $"MUXGR2.bit.PIN{gpioPinNumber} = " +
                                 $"0x{gpioAltFunctionGroupNumber}UL, " +
                                 $"GPIO{gpioPortName}->" +

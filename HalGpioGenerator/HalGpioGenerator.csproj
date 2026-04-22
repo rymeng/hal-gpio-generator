@@ -9,7 +9,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="EPPlus" Version="8.4.0" />
+    <PackageReference Include="EPPlus" Version="8.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EditorConfigFiles Remove="C:\Workspace\Remote\OpenSource\hal-gpio-generator\HalGpioGenerator\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="C:\Workspace\Remote\OpenSource\hal-gpio-generator\HalGpioGenerator\.editorconfig" />
   </ItemGroup>
 
 </Project>
