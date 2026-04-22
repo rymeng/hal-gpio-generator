@@ -197,7 +197,7 @@ class HalGpioGenerator
                             $"(GPIO{gpioPortName}->" +
                             $"MUXEGR1.bit.PIN{gpioPinNumber} = 0x0UL, " +
                             $"GPIO{gpioPortName}->" +
-                            $"MUXGR1.bit.Pin{gpioPinNumber} = 0x0UL, " +
+                            $"MUXGR1.bit.PIN{gpioPinNumber} = 0x0UL, " +
                             $"GPIO{gpioPortName}->" +
                             $"MUXR1.bit.PIN{gpioPinNumber} = 0x0UL)");
                     }
@@ -208,7 +208,7 @@ class HalGpioGenerator
                             $"(GPIO{gpioPortName}->" +
                             $"MUXEGR2.bit.PIN{gpioPinNumber} = 0x0UL, " +
                             $"GPIO{gpioPortName}->" +
-                            $"MUXGR2.bit.Pin{gpioPinNumber} = 0x0UL, " +
+                            $"MUXGR2.bit.PIN{gpioPinNumber} = 0x0UL, " +
                             $"GPIO{gpioPortName}->" +
                             $"MUXR2.bit.PIN{gpioPinNumber} = 0x0UL)");
                     }
