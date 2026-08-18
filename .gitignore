@@ -1,0 +1,6 @@
+# IDE
+.vs
+
+# Project
+**/bin
+**/obj
